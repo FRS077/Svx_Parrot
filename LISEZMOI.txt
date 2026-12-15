@@ -22,13 +22,14 @@ svxlink-parrot.service     service systemd       -> /etc/systemd/system/
 svxlink-parrot.logrotate   rotation du log       -> /etc/logrotate.d/svxlink-parrot
 install_parrot.sh          installation
 Le module utilise /etc/svxlink/svxlink.d/ModuleParrot.conf (un seul fichier).
-L'installation sauvegarde l'ancien en .bak_avant_parrot et met TIMEOUT=0
-(sinon le module se desactive apres inactivite).
+L'installation sauvegarde l'ancien en .bak_avant_parrot et supprime la ligne TIMEOUT
+(sinon le module se desactive), regle MUTE_LOGIC_LINKING=0 et REPEAT_DELAY=2000.
 
 Installation
 ------------
 1. Copier ce dossier sur le serveur, puis en root : sh install_parrot.sh
 2. Test a la main (Ctrl+C pour arreter) :
+     cd /
      svxlink --config=/etc/svxlink/svxlink_parrot.conf
    PARROT doit apparaitre dans le dashboard ; parler sur le TG99, relacher :
    le parrot rejoue.
@@ -42,6 +43,15 @@ DEFAULT_LANG si la langue fr_FR n'existe pas (ex. en_US).
 Logs : /var/log/svxlink_parrot.log
 Retour arriere : systemctl disable --now svxlink-parrot
 (et restaurer ModuleParrot.conf depuis le .bak_avant_parrot si besoin)
+
+Points importants
+-----------------
+- Une seule instance par indicatif : sur "Already connected"/"Access denied",
+  arreter tout (systemctl stop svxlink-parrot ; pkill -f svxlink_parrot.conf),
+  verifier pgrep -a svxlink, puis relancer le service.
+- Activation du module : automatique (COMMAND_PTY + EVENT ::injectDtmf 1# 100).
+- Ne pas mettre TIMEOUT dans ModuleParrot.conf ; MUTE_LOGIC_LINKING=0 requis.
+- Emetteur Local vers udp:127.0.0.1:5999 pour cadencer l'audio (valide).
 
 ################################################################################
 
@@ -70,13 +80,14 @@ svxlink-parrot.service     systemd service     -> /etc/systemd/system/
 svxlink-parrot.logrotate   log rotation        -> /etc/logrotate.d/svxlink-parrot
 install_parrot.sh          installation
 The module uses /etc/svxlink/svxlink.d/ModuleParrot.conf (a single file).
-The installer backs the old one up as .bak_avant_parrot and sets TIMEOUT=0
-(otherwise the module deactivates after inactivity).
+The installer backs the old one up as .bak_avant_parrot and removes the TIMEOUT line
+(otherwise the module deactivates), sets MUTE_LOGIC_LINKING=0 and REPEAT_DELAY=2000.
 
 Installation
 ------------
 1. Copy this folder to the server, then as root: sh install_parrot.sh
 2. Manual test (Ctrl+C to stop):
+     cd /
      svxlink --config=/etc/svxlink/svxlink_parrot.conf
    PARROT should appear on the reflector; talk on TG99, release:
    the parrot plays it back.
@@ -90,3 +101,12 @@ DEFAULT_LANG if the fr_FR language does not exist (e.g. en_US).
 Logs: /var/log/svxlink_parrot.log
 Rollback: systemctl disable --now svxlink-parrot
 (and restore ModuleParrot.conf from .bak_avant_parrot if needed)
+
+Important notes
+---------------
+- One instance per callsign: on "Already connected"/"Access denied", stop
+  everything (systemctl stop svxlink-parrot ; pkill -f svxlink_parrot.conf),
+  check pgrep -a svxlink, then restart the service.
+- Module activation is automatic (COMMAND_PTY + EVENT ::injectDtmf 1# 100).
+- Do not set TIMEOUT in ModuleParrot.conf ; MUTE_LOGIC_LINKING=0 is required.
+- Local transmitter to udp:127.0.0.1:5999 paces the audio (validated).

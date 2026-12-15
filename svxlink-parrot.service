@@ -7,9 +7,10 @@ Wants=network-online.target
 Type=simple
 User=svxlink
 Group=svxlink
+WorkingDirectory=/
 ExecStart=/usr/bin/svxlink --config=/etc/svxlink/svxlink_parrot.conf --logfile=/var/log/svxlink_parrot.log
-# Active le module Parrot (equivalent de taper 1#) quelques secondes apres le demarrage
-ExecStartPost=/bin/sh -c 'sleep 6; echo "1#" > /dev/shm/parrot_dtmf'
+# Active le module Parrot (equivalent de 1#) quelques secondes apres le demarrage
+ExecStartPost=/bin/sh -c 'sleep 6; echo "EVENT ::injectDtmf 1# 100" > /dev/shm/parrot_cmd'
 Restart=on-failure
 RestartSec=10
 

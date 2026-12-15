@@ -14,7 +14,7 @@ Le SvxReflector ne sait pas faire d'écho : il relaie seulement l'audio entre le
 
 - se connecte au reflecteur avec l'indicatif `PARROT` ;
 - reste en permanence sur le TG99 ;
-- porte le module Parrot de SvxLink, activé automatiquement au démarrage (équivalent de `1#`) : aucun DTMF n'est nécessaire.
+- porte le module Parrot de SvxLink, activé automatiquement au démarrage (équivalent de `1#`, via `COMMAND_PTY`) : aucun DTMF n'est nécessaire.
 
 Votre passerelle et votre reflecteur existants ne sont pas modifiés.
 
@@ -27,7 +27,7 @@ Votre passerelle et votre reflecteur existants ne sont pas modifiés.
 | `svxlink-parrot.logrotate` | rotation du log (hebdo, 4 archives) | `/etc/logrotate.d/svxlink-parrot` |
 | `install_parrot.sh` | installation | – |
 
-Le module utilise le fichier existant `/etc/svxlink/svxlink.d/ModuleParrot.conf` (un seul fichier). L'installation le sauvegarde en `.bak_avant_parrot` et met `TIMEOUT=0` (sinon le module se désactive après inactivité).
+Le module utilise le fichier existant `/etc/svxlink/svxlink.d/ModuleParrot.conf` (un seul fichier). L'installation le sauvegarde en `.bak_avant_parrot`, supprime la ligne `TIMEOUT` (sinon le module se désactive) et règle `MUTE_LOGIC_LINKING=0` et `REPEAT_DELAY=2000`.
 
 ## Installation
 
@@ -49,7 +49,17 @@ Le module utilise le fichier existant `/etc/svxlink/svxlink.d/ModuleParrot.conf`
 - Logs : `/var/log/svxlink_parrot.log`
 - Retour arrière : `systemctl disable --now svxlink-parrot`, puis restaurer `ModuleParrot.conf` depuis le `.bak_avant_parrot` si besoin.
 
-> Testé uniquement par l'auteur sur sa propre installation. Compatible avec les versions récentes de SvxLink (ReflectorV2).
+> Validé par l'auteur sur SvxLink 1.9.99.36 (Debian, VPS OVH), reflecteur SvxReflector ReflectorV2.
+
+## Points importants (retour d'expérience)
+
+- **Une seule instance par indicatif.** Si le reflecteur répond `Already connected` / `Access denied`, un autre `PARROT` est encore connecté (un essai lancé à la main resté ouvert, par exemple). Faire `systemctl stop svxlink-parrot`, `pkill -f svxlink_parrot.conf`, vérifier avec `pgrep -a svxlink`, puis relancer le service.
+- **Lancer depuis `/`** pour un essai à la main : `cd /` puis `svxlink --config=…`. Si le dossier courant disparaît, le Tcl de SvxLink plante (`error getting working directory name`).
+- **Activation du module** : elle se fait automatiquement par le service, via `COMMAND_PTY` et la commande `EVENT ::injectDtmf 1# 100` (équivalent d'un `1#`). Pour la faire à la main : `echo "EVENT ::injectDtmf 1# 100" > "$(readlink -f /dev/shm/parrot_cmd)"` (en root, il faut écrire dans la cible du lien, pas dans le lien).
+- **`TIMEOUT`** : ne pas le mettre dans `ModuleParrot.conf` (`TIMEOUT=0` désactive le module au bout de 0 seconde).
+- **`MUTE_LOGIC_LINKING=0`** : indispensable, sinon la liaison avec le reflecteur est coupée dès que le module est actif et rien n'est rejoué.
+- **`REPEAT_DELAY=2000`** : délai avant le rejeu (2 s ; plus long = rejeu plus tardif).
+- **Rythme de l'audio** : avec un émetteur `Dummy`, le parrot renvoie tout d'un coup et seules 1 à 3 secondes sont entendues. Le nœud utilise donc un émetteur `Local` vers `udp:127.0.0.1:5999` (sans carte son) pour cadencer l'audio.
 
 ---
 
@@ -81,7 +91,7 @@ Your existing gateway and reflector are not modified.
 | `svxlink-parrot.logrotate` | log rotation (weekly, 4 archives) | `/etc/logrotate.d/svxlink-parrot` |
 | `install_parrot.sh` | installation | – |
 
-The module uses the existing `/etc/svxlink/svxlink.d/ModuleParrot.conf` (a single file). The installer backs it up as `.bak_avant_parrot` and sets `TIMEOUT=0` (otherwise the module deactivates after inactivity).
+The module uses the existing `/etc/svxlink/svxlink.d/ModuleParrot.conf` (a single file). The installer backs it up as `.bak_avant_parrot` removes the `TIMEOUT` line (otherwise the module deactivates) and sets `MUTE_LOGIC_LINKING=0` and `REPEAT_DELAY=2000`.
 
 ## Installation
 
@@ -103,4 +113,14 @@ The module uses the existing `/etc/svxlink/svxlink.d/ModuleParrot.conf` (a singl
 - Logs: `/var/log/svxlink_parrot.log`
 - Rollback: `systemctl disable --now svxlink-parrot`, then restore `ModuleParrot.conf` from `.bak_avant_parrot` if needed.
 
-> Tested only by the author on his own setup. Works with recent SvxLink versions (ReflectorV2).
+## Important notes (lessons learned)
+
+- **One instance per callsign.** If the reflector answers `Already connected` / `Access denied`, another `PARROT` is still connected (e.g. a manual test left open). Run `systemctl stop svxlink-parrot`, `pkill -f svxlink_parrot.conf`, check with `pgrep -a svxlink`, then restart the service.
+- **Start from `/`** for a manual test: `cd /` then `svxlink --config=…`. If the current directory disappears, SvxLink's Tcl fails (`error getting working directory name`).
+- **Module activation** is done automatically by the service, through `COMMAND_PTY` and the `EVENT ::injectDtmf 1# 100` command (same as typing `1#`). By hand: `echo "EVENT ::injectDtmf 1# 100" > "$(readlink -f /dev/shm/parrot_cmd)"` (as root, write to the link's target, not to the link).
+- **`TIMEOUT`**: do not set it in `ModuleParrot.conf` (`TIMEOUT=0` deactivates the module after 0 seconds).
+- **`MUTE_LOGIC_LINKING=0`** is required, otherwise the link to the reflector is muted as soon as the module is active and nothing is played back.
+- **`REPEAT_DELAY=2000`** : delay before playback (2 s; longer = later playback).
+- **Audio pacing**: with a `Dummy` transmitter the parrot sends everything at once and only 1–3 seconds are heard. The node therefore uses a `Local` transmitter to `udp:127.0.0.1:5999` (no sound card) to pace the audio.
+
+> Validated by the author on SvxLink 1.9.99.36 (Debian, OVH VPS), SvxReflector ReflectorV2.
