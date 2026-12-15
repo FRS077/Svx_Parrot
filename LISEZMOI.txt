@@ -1,0 +1,92 @@
+Svx_Parrot - PARROT PUBLIC SVXLINK - TG99  [FR]
+===============================================
+
+Un parrot (echo) public pour SvxReflector : tout ce qui est dit sur le TG99
+est enregistre puis rejoue pour tous les nodes connectes au reflecteur.
+
+Auteur  : FRS077 Romuald
+Reseau  : RNFA - Reseau Numerique Francophone Amateur
+Site    : https://rnfa.fr
+
+Fonctionnement
+--------------
+Un second SvxLink (service separe "svxlink-parrot") se connecte au reflecteur
+avec l'indicatif PARROT, reste sur le TG99, et porte le module Parrot.
+Le module est active automatiquement au demarrage (equivalent de 1#), aucun
+DTMF n'est necessaire. La passerelle et le reflecteur existants ne sont pas modifies.
+
+Contenu
+-------
+svxlink_parrot.conf        config du node PARROT -> /etc/svxlink/
+svxlink-parrot.service     service systemd       -> /etc/systemd/system/
+svxlink-parrot.logrotate   rotation du log       -> /etc/logrotate.d/svxlink-parrot
+install_parrot.sh          installation
+Le module utilise /etc/svxlink/svxlink.d/ModuleParrot.conf (un seul fichier).
+L'installation sauvegarde l'ancien en .bak_avant_parrot et met TIMEOUT=0
+(sinon le module se desactive apres inactivite).
+
+Installation
+------------
+1. Copier ce dossier sur le serveur, puis en root : sh install_parrot.sh
+2. Test a la main (Ctrl+C pour arreter) :
+     svxlink --config=/etc/svxlink/svxlink_parrot.conf
+   PARROT doit apparaitre dans le dashboard ; parler sur le TG99, relacher :
+   le parrot rejoue.
+3. Si OK : systemctl enable --now svxlink-parrot
+
+A adapter
+---------
+HOSTS et AUTH_KEY dans svxlink_parrot.conf (serveur et cle du reflecteur),
+DEFAULT_LANG si la langue fr_FR n'existe pas (ex. en_US).
+
+Logs : /var/log/svxlink_parrot.log
+Retour arriere : systemctl disable --now svxlink-parrot
+(et restaurer ModuleParrot.conf depuis le .bak_avant_parrot si besoin)
+
+################################################################################
+
+Svx_Parrot - PUBLIC SVXLINK PARROT - TG99  [EN]
+===============================================
+
+A public parrot (echo) for SvxReflector: everything said on TG99 is recorded
+and played back to all nodes connected to the reflector.
+
+Author  : FRS077 Romuald
+Network : RNFA - Reseau Numerique Francophone Amateur
+Website : https://rnfa.fr
+License : MIT (see LICENSE)
+
+How it works
+------------
+A second SvxLink (separate "svxlink-parrot" service) connects to the reflector
+with the callsign PARROT, stays on TG99 and runs the Parrot module.
+The module is activated automatically at startup (same as 1#), no DTMF is
+needed. Your existing gateway and reflector are not modified.
+
+Files
+-----
+svxlink_parrot.conf        PARROT node config  -> /etc/svxlink/
+svxlink-parrot.service     systemd service     -> /etc/systemd/system/
+svxlink-parrot.logrotate   log rotation        -> /etc/logrotate.d/svxlink-parrot
+install_parrot.sh          installation
+The module uses /etc/svxlink/svxlink.d/ModuleParrot.conf (a single file).
+The installer backs the old one up as .bak_avant_parrot and sets TIMEOUT=0
+(otherwise the module deactivates after inactivity).
+
+Installation
+------------
+1. Copy this folder to the server, then as root: sh install_parrot.sh
+2. Manual test (Ctrl+C to stop):
+     svxlink --config=/etc/svxlink/svxlink_parrot.conf
+   PARROT should appear on the reflector; talk on TG99, release:
+   the parrot plays it back.
+3. If OK: systemctl enable --now svxlink-parrot
+
+To adapt
+--------
+HOSTS and AUTH_KEY in svxlink_parrot.conf (your reflector's server and key),
+DEFAULT_LANG if the fr_FR language does not exist (e.g. en_US).
+
+Logs: /var/log/svxlink_parrot.log
+Rollback: systemctl disable --now svxlink-parrot
+(and restore ModuleParrot.conf from .bak_avant_parrot if needed)

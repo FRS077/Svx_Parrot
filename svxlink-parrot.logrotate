@@ -1,0 +1,10 @@
+/var/log/svxlink_parrot.log {
+    weekly
+    rotate 4
+    compress
+    delaycompress
+    missingok
+    notifempty
+    copytruncate
+    create 0640 svxlink svxlink
+}

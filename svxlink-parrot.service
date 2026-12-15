@@ -1,0 +1,17 @@
+[Unit]
+Description=SvxLink parrot public (TG99)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=svxlink
+Group=svxlink
+ExecStart=/usr/bin/svxlink --config=/etc/svxlink/svxlink_parrot.conf --logfile=/var/log/svxlink_parrot.log
+# Active le module Parrot (equivalent de taper 1#) quelques secondes apres le demarrage
+ExecStartPost=/bin/sh -c 'sleep 6; echo "1#" > /dev/shm/parrot_dtmf'
+Restart=on-failure
+RestartSec=10
+
+[Install]
+WantedBy=multi-user.target
