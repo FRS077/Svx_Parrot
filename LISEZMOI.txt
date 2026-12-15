@@ -5,7 +5,7 @@ Un parrot (echo) public pour SvxReflector : tout ce qui est dit sur le TG99
 est enregistre puis rejoue pour tous les nodes connectes au reflecteur.
 
 Auteur  : FRS077 Romuald
-Reseau  : RNFA - Reseau Numerique Francophone Amateur
+Reseau  : RNFA - Reseau Nord France Analogique
 Site    : https://rnfa.fr
 
 Fonctionnement
@@ -52,7 +52,7 @@ A public parrot (echo) for SvxReflector: everything said on TG99 is recorded
 and played back to all nodes connected to the reflector.
 
 Author  : FRS077 Romuald
-Network : RNFA - Reseau Numerique Francophone Amateur
+Network : RNFA - Reseau Nord France Analogique
 Website : https://rnfa.fr
 License : MIT (see LICENSE)
 

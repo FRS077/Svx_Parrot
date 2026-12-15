@@ -5,7 +5,7 @@
 Un parrot (écho) public pour [SvxReflector](https://github.com/sm0svx/svxlink) : tout ce qui est dit sur le **TG99** est enregistré puis rejoué pour toutes les stations connectées au reflecteur.
 
 **Auteur :** FRS077 Romuald
-**Réseau :** RNFA – Réseau Numérique Francophone Amateur · <https://rnfa.fr>
+**Réseau :** RNFA – Réseau Nord France Analogique · <https://rnfa.fr>
 **Licence :** MIT (voir `LICENSE`)
 
 ## Principe
@@ -59,7 +59,7 @@ Le module utilise le fichier existant `/etc/svxlink/svxlink.d/ModuleParrot.conf`
 A public parrot (echo) for [SvxReflector](https://github.com/sm0svx/svxlink): everything said on **TG99** is recorded and played back to all stations connected to the reflector.
 
 **Author:** FRS077 Romuald
-**Network:** RNFA – Réseau Numérique Francophone Amateur · <https://rnfa.fr>
+**Network:** RNFA – Réseau Nord France Analogique · <https://rnfa.fr>
 **License:** MIT (see `LICENSE`)
 
 ## How it works
